@@ -1,0 +1,6 @@
+﻿client: status=201 attempts=2 body={'imported': 3} replayed=n/a
+sent 3 records, stored 6 rows
+  cust-001: 2 row(s)  <-- DUPLICATE
+  cust-002: 2 row(s)  <-- DUPLICATE
+  cust-003: 2 row(s)  <-- DUPLICATE
+RESULT: DEFECT REPRODUCED (3 duplicate rows)

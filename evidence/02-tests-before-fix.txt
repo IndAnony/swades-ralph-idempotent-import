@@ -1,0 +1,77 @@
+﻿python : test_ac1_lost_ack_then_retry_creates_no_duplicates 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac1_lost_ack_then_retry_creates_no_duplicates) ... FAIL
+At line:1 char:1075
++ ... TEXITCODE"; python -m unittest discover -s tests -t . -v 2>&1 | Tee-O ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_ac1_lost_a...cates) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_ac2_replayed_response_is_marked 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac2_replayed_response_is_marked) ... FAIL
+test_ac3_same_key_different_payload_is_rejected 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac3_same_key_different_payload_is_rejected) ... FAIL
+test_ac4_concurrent_same_key_writes_once 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac4_concurrent_same_key_writes_once) ... FAIL
+test_ac5_request_without_key_still_accepted 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac5_request_without_key_still_accepted) ... ok
+test_crash_mid_batch_rolls_back_and_retry_succeeds 
+(tests.test_import_basic.BasicImportTests.test_crash_mid_batch_rolls_back_and_retry_succeeds) ... ok
+test_happy_path_imports_all_records (tests.test_import_basic.BasicImportTests.test_happy_path_imports_all_records) ... 
+ok
+test_invalid_payload_is_400_and_not_retried 
+(tests.test_import_basic.BasicImportTests.test_invalid_payload_is_400_and_not_retried) ... ok
+test_two_distinct_imports_both_land (tests.test_import_basic.BasicImportTests.test_two_distinct_imports_both_land) ... 
+ok
+
+======================================================================
+FAIL: test_ac1_lost_ack_then_retry_creates_no_duplicates 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac1_lost_ack_then_retry_creates_no_duplicates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8550a97d-e776-43cb-8471-ff0cac
+57d47d\8553e163-fff8-42da-888d-0ee42287e10e\scratch-2026-12-14-bd35e9\import-sandbox\tests\test_acceptance_idempotency.
+py", line 18, in test_ac1_lost_ack_then_retry_creates_no_duplicates
+    self.assertEqual(len(self.rows()), 3, "retry after lost ack must not duplicate rows")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 6 != 3 : retry after lost ack must not duplicate rows
+
+======================================================================
+FAIL: test_ac2_replayed_response_is_marked 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac2_replayed_response_is_marked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8550a97d-e776-43cb-8471-ff0cac
+57d47d\8553e163-fff8-42da-888d-0ee42287e10e\scratch-2026-12-14-bd35e9\import-sandbox\tests\test_acceptance_idempotency.
+py", line 24, in test_ac2_replayed_response_is_marked
+    self.assertEqual(result.headers.get("idempotent-replayed"), "true")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'true'
+
+======================================================================
+FAIL: test_ac3_same_key_different_payload_is_rejected 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac3_same_key_different_payload_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8550a97d-e776-43cb-8471-ff0cac
+57d47d\8553e163-fff8-42da-888d-0ee42287e10e\scratch-2026-12-14-bd35e9\import-sandbox\tests\test_acceptance_idempotency.
+py", line 31, in test_ac3_same_key_different_payload_is_rejected
+    self.assertEqual(status, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 201 != 422
+
+======================================================================
+FAIL: test_ac4_concurrent_same_key_writes_once 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac4_concurrent_same_key_writes_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8550a97d-e776-43cb-8471-ff0cac
+57d47d\8553e163-fff8-42da-888d-0ee42287e10e\scratch-2026-12-14-bd35e9\import-sandbox\tests\test_acceptance_idempotency.
+py", line 48, in test_ac4_concurrent_same_key_writes_once
+    self.assertEqual(len(self.rows()), 3)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 15 != 3
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.847s
+
+FAILED (failures=4)
