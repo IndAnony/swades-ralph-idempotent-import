@@ -2,6 +2,7 @@
 import http.client
 import json
 import time
+import uuid
 from dataclasses import dataclass, field
 
 RETRYABLE_EXC = (ConnectionError, http.client.HTTPException, TimeoutError, OSError)
@@ -44,10 +45,11 @@ class ImportClient:
     def import_records(self, records):
         """Import a batch. Retries on transport errors and 5xx with exponential backoff."""
         payload = json.dumps({"records": records}).encode()
+        req_headers = {"Idempotency-Key": str(uuid.uuid4())}  # same key on every retry
         last_error = None
         for attempt in range(1, self.max_attempts + 1):
             try:
-                status, body, headers = self._post("/v1/imports", payload, {})
+                status, body, headers = self._post("/v1/imports", payload, req_headers)
             except RETRYABLE_EXC as exc:
                 last_error = repr(exc)
             else:
