@@ -1,1 +1,2 @@
 - 2026-12-14T12:19:26 init: max_iterations=3 completion_promise='IMPORTS_IDEMPOTENT'
+- 2026-12-14T12:34:05 iteration 1: detected <promise>IMPORTS_IDEMPOTENT</promise> -> loop complete

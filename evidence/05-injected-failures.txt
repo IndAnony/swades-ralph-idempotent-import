@@ -1,0 +1,29 @@
+﻿python : test_f1_ack_lost_twice (chaos.test_injected_failures.InjectedFailureTests.test_f1_ack_lost_twice) ... FAIL
+At line:1 char:1289
++ ... | Out-Null; python -m unittest discover -s chaos -t . -v 2>&1 | Tee-O ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_f1_ack_los...twice) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_f2_server_restart_between_lost_ack_and_retry 
+(chaos.test_injected_failures.InjectedFailureTests.test_f2_server_restart_between_lost_ack_and_retry) ... ok
+test_f3_retry_overlaps_slow_inflight_original 
+(chaos.test_injected_failures.InjectedFailureTests.test_f3_retry_overlaps_slow_inflight_original) ... ok
+test_f4_crash_mid_batch_with_key_is_not_cached 
+(chaos.test_injected_failures.InjectedFailureTests.test_f4_crash_mid_batch_with_key_is_not_cached) ... ok
+
+======================================================================
+FAIL: test_f1_ack_lost_twice (chaos.test_injected_failures.InjectedFailureTests.test_f1_ack_lost_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8550a97d-e776-43cb-8471-ff0cac
+57d47d\8553e163-fff8-42da-888d-0ee42287e10e\scratch-2026-12-14-bd35e9\import-sandbox\chaos\test_injected_failures.py", 
+line 18, in test_f1_ack_lost_twice
+    self.assertEqual(result.attempts, 3)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 3
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.114s
+
+FAILED (failures=1)

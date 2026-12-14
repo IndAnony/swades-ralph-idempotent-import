@@ -1,0 +1,6 @@
+﻿client: status=201 attempts=2 body={'imported': 3} replayed=true
+sent 3 records, stored 3 rows
+  cust-001: 1 row(s)
+  cust-002: 1 row(s)
+  cust-003: 1 row(s)
+RESULT: OK (no duplicates)

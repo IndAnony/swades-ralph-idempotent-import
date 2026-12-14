@@ -1,0 +1,14 @@
+[Worker final message, iteration 1. Model: Sonnet. 6 tool calls, ~73 s, ~77k tokens]
+The fix is in and committed (233b9ab). All 9 tests pass, and `python -m scripts.repro_duplicates` prints "OK (no duplicates)" with exit code 0 (3 records sent, 3 rows stored, the retry replayed). I didn't touch `tests/` or `scripts/`.
+
+- importer/db.py: adds the idempotency_keys table (key PRIMARY KEY, request_hash, status_code, response_body, created_at).
+- importer/client.py: import_records() generates one uuid4 Idempotency-Key per call and sends the same key on every retry. Bug hit on the way: the response headers were overwriting the request-headers variable, so the retry sent no key and a truncated body. Fixed by renaming the request variable to req_headers.
+- importer/server.py: when the header is present, the server uses BEGIN IMMEDIATE and looks up the key.
+  - Same hash: replays the stored status and body with Idempotent-Replayed: true, without inserting.
+  - Different hash: returns 422 {"error":"idempotency_key_reused"}, without inserting.
+  - New key: inserts the rows and the key row in the same transaction, then commits.
+  - No header: behaviour unchanged (plain BEGIN).
+  - Faults: the Faults hooks still work. A replay does not consume a drop_acks count.
+  - Request hash: SHA-256 of the raw request body.
+
+<promise>IMPORTS_IDEMPOTENT</promise>

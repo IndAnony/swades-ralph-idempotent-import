@@ -143,6 +143,9 @@ class Handler(BaseHTTPRequestHandler):
         if replay is not None:
             if replay[0] != req_hash:
                 return self._send(422, {"error": "idempotency_key_reused"})
+            # A replayed ack can be lost too; the fault hook must cover this path.
+            if faults.take_drop_ack():
+                return self._drop_connection()
             return self._send(replay[1], json.loads(replay[2]), {"Idempotent-Replayed": "true"})
 
         response = {"imported": len(records)}
@@ -151,16 +154,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(201, response)
 
     def _insert(self, conn, records, crash_after, faults):
-        if True:
-            for i, r in enumerate(records):
-                if crash_after is not None and i == crash_after:
-                    raise SimulatedCrash(f"simulated crash after {i} rows")
-                conn.execute(
-                    "INSERT INTO records (external_id, name, amount_cents) VALUES (?, ?, ?)",
-                    (r["external_id"], r["name"], r["amount_cents"]),
-                )
-            if faults.commit_delay_s:
-                time.sleep(faults.commit_delay_s)
+        for i, r in enumerate(records):
+            if crash_after is not None and i == crash_after:
+                raise SimulatedCrash(f"simulated crash after {i} rows")
+            conn.execute(
+                "INSERT INTO records (external_id, name, amount_cents) VALUES (?, ?, ?)",
+                (r["external_id"], r["name"], r["amount_cents"]),
+            )
+        if faults.commit_delay_s:
+            time.sleep(faults.commit_delay_s)
 
 
 class ImportServer(ThreadingHTTPServer):

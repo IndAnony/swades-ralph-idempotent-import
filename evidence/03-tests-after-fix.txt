@@ -1,0 +1,29 @@
+﻿python : test_ac1_lost_ack_then_retry_creates_no_duplicates 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac1_lost_ack_then_retry_creates_no_duplicates) ... ok
+At line:1 char:763
++ ... 45eb9 HEAD; python -m unittest discover -s tests -t . -v 2>&1 | Out-F ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_ac1_lost_a...licates) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_ac2_replayed_response_is_marked 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac2_replayed_response_is_marked) ... ok
+test_ac3_same_key_different_payload_is_rejected 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac3_same_key_different_payload_is_rejected) ... ok
+test_ac4_concurrent_same_key_writes_once 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac4_concurrent_same_key_writes_once) ... ok
+test_ac5_request_without_key_still_accepted 
+(tests.test_acceptance_idempotency.LostAckIdempotencyTests.test_ac5_request_without_key_still_accepted) ... ok
+test_crash_mid_batch_rolls_back_and_retry_succeeds 
+(tests.test_import_basic.BasicImportTests.test_crash_mid_batch_rolls_back_and_retry_succeeds) ... ok
+test_happy_path_imports_all_records (tests.test_import_basic.BasicImportTests.test_happy_path_imports_all_records) ... 
+ok
+test_invalid_payload_is_400_and_not_retried 
+(tests.test_import_basic.BasicImportTests.test_invalid_payload_is_400_and_not_retried) ... ok
+test_two_distinct_imports_both_land (tests.test_import_basic.BasicImportTests.test_two_distinct_imports_both_land) ... 
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.892s
+
+OK

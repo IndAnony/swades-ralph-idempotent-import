@@ -1,0 +1,37 @@
+﻿### Run 1 (against Ralph's fix 233b9ab): F1 FAILED, attempts 2 != 3. The replay path skipped the drop-ack fault hook.
+
+python : .........
+At line:1 char:785
++ ... -response.txt; python -m unittest discover -s tests -t . 2>&1 | Out-F ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (.........:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 9 tests in 4.985s
+
+OK
+python : test_f1_ack_lost_twice (chaos.test_injected_failures.InjectedFailureTests.test_f1_ack_lost_twice) ... ok
+At line:1 char:916
++ ... sponse.txt; python -m unittest discover -s chaos -t . -v 2>&1 | Out-F ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_f1_ack_los...t_twice) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_f2_server_restart_between_lost_ack_and_retry 
+(chaos.test_injected_failures.InjectedFailureTests.test_f2_server_restart_between_lost_ack_and_retry) ... ok
+test_f3_retry_overlaps_slow_inflight_original 
+(chaos.test_injected_failures.InjectedFailureTests.test_f3_retry_overlaps_slow_inflight_original) ... ok
+test_f4_crash_mid_batch_with_key_is_not_cached 
+(chaos.test_injected_failures.InjectedFailureTests.test_f4_crash_mid_batch_with_key_is_not_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.147s
+
+OK
+client: status=201 attempts=2 body={'imported': 3} replayed=true
+sent 3 records, stored 3 rows
+  cust-001: 1 row(s)
+  cust-002: 1 row(s)
+  cust-003: 1 row(s)
+RESULT: OK (no duplicates)
