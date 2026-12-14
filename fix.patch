@@ -1,0 +1,138 @@
+﻿diff --git a/importer/client.py b/importer/client.py
+index 9d6fb7c..db5e2f8 100644
+--- a/importer/client.py
++++ b/importer/client.py
+@@ -2,6 +2,7 @@
+ import http.client
+ import json
+ import time
++import uuid
+ from dataclasses import dataclass, field
+ 
+ RETRYABLE_EXC = (ConnectionError, http.client.HTTPException, TimeoutError, OSError)
+@@ -44,10 +45,11 @@ class ImportClient:
+     def import_records(self, records):
+         """Import a batch. Retries on transport errors and 5xx with exponential backoff."""
+         payload = json.dumps({"records": records}).encode()
++        req_headers = {"Idempotency-Key": str(uuid.uuid4())}  # same key on every retry
+         last_error = None
+         for attempt in range(1, self.max_attempts + 1):
+             try:
+-                status, body, headers = self._post("/v1/imports", payload, {})
++                status, body, headers = self._post("/v1/imports", payload, req_headers)
+             except RETRYABLE_EXC as exc:
+                 last_error = repr(exc)
+             else:
+diff --git a/importer/db.py b/importer/db.py
+index beb33f5..bcdf801 100644
+--- a/importer/db.py
++++ b/importer/db.py
+@@ -9,6 +9,13 @@ CREATE TABLE IF NOT EXISTS records (
+     amount_cents INTEGER NOT NULL,
+     created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+ );
++CREATE TABLE IF NOT EXISTS idempotency_keys (
++    key           TEXT PRIMARY KEY,
++    request_hash  TEXT NOT NULL,
++    status_code   INTEGER NOT NULL,
++    response_body TEXT NOT NULL,
++    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
++);
+ """
+ 
+ 
+diff --git a/importer/server.py b/importer/server.py
+index 0265ee0..3472d54 100644
+--- a/importer/server.py
++++ b/importer/server.py
+@@ -8,6 +8,7 @@ simulate a lost acknowledgement: the write COMMITS, then the connection is dropp
+ before the client receives the 201, so the client cannot tell whether it worked.
+ """
+ import argparse
++import hashlib
+ import json
+ import socket
+ import threading
+@@ -99,7 +100,8 @@ class Handler(BaseHTTPRequestHandler):
+             return self._send(404, {"error": "not_found"})
+         length = int(self.headers.get("Content-Length") or 0)
+         try:
+-            body = json.loads(self.rfile.read(length) or b"{}")
++            raw = self.rfile.read(length) or b"{}"
++            body = json.loads(raw)
+             records = validate(body)
+         except ValueError as exc:
+             return self._send(400, {"error": "invalid_request", "detail": str(exc)})
+@@ -107,18 +109,30 @@ class Handler(BaseHTTPRequestHandler):
+         faults = self.server.faults
+         crash_after = faults.take_crash()
+         conn = db.connect(self.server.db_path)
++        key = self.headers.get("Idempotency-Key")
++        req_hash = hashlib.sha256(raw).hexdigest()
++        replay = None
+         try:
+-            conn.execute("BEGIN")
+-            for i, r in enumerate(records):
+-                if crash_after is not None and i == crash_after:
+-                    raise SimulatedCrash(f"simulated crash after {i} rows")
+-                conn.execute(
+-                    "INSERT INTO records (external_id, name, amount_cents) VALUES (?, ?, ?)",
+-                    (r["external_id"], r["name"], r["amount_cents"]),
+-                )
+-            if faults.commit_delay_s:
+-                time.sleep(faults.commit_delay_s)
+-            conn.execute("COMMIT")
++            # IMMEDIATE serialises writers so concurrent same-key requests can't both insert.
++            conn.execute("BEGIN IMMEDIATE" if key else "BEGIN")
++            if key:
++                row = conn.execute(
++                    "SELECT request_hash, status_code, response_body FROM idempotency_keys WHERE key = ?",
++                    (key,),
++                ).fetchone()
++                if row:
++                    replay = row
++            if replay is None:
++                self._insert(conn, records, crash_after, faults)
++                if key:
++                    conn.execute(
++                        "INSERT INTO idempotency_keys (key, request_hash, status_code, response_body)"
++                        " VALUES (?, ?, ?, ?)",
++                        (key, req_hash, 201, json.dumps({"imported": len(records)})),
++                    )
++                conn.execute("COMMIT")
++            else:
++                conn.execute("ROLLBACK")
+         except Exception as exc:  # noqa: BLE001 - surface as 500, keep server alive
+             if conn.in_transaction:
+                 conn.execute("ROLLBACK")
+@@ -126,11 +140,30 @@ class Handler(BaseHTTPRequestHandler):
+         finally:
+             conn.close()
+ 
++        if replay is not None:
++            if replay[0] != req_hash:
++                return self._send(422, {"error": "idempotency_key_reused"})
++            # A replayed ack can be lost too; the fault hook must cover this path.
++            if faults.take_drop_ack():
++                return self._drop_connection()
++            return self._send(replay[1], json.loads(replay[2]), {"Idempotent-Replayed": "true"})
++
+         response = {"imported": len(records)}
+         if faults.take_drop_ack():
+             return self._drop_connection()
+         return self._send(201, response)
+ 
++    def _insert(self, conn, records, crash_after, faults):
++        for i, r in enumerate(records):
++            if crash_after is not None and i == crash_after:
++                raise SimulatedCrash(f"simulated crash after {i} rows")
++            conn.execute(
++                "INSERT INTO records (external_id, name, amount_cents) VALUES (?, ?, ?)",
++                (r["external_id"], r["name"], r["amount_cents"]),
++            )
++        if faults.commit_delay_s:
++            time.sleep(faults.commit_delay_s)
++
+ 
+ class ImportServer(ThreadingHTTPServer):
+     daemon_threads = True
